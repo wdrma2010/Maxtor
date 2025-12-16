@@ -11,7 +11,7 @@
             "settings": {
                 "clients": [
                     {
-                        "id": "de04add9-5c68-8bab-950c-08cd5320df18",
+                        "id": "95c29c32-becd-4098-863f-22f162a56412",
                         "flow": "xtls-rprx-direct"
                     }
                 ],
@@ -21,19 +21,19 @@
                         "dest": 3001
                     },
                     {
-                        "path": "/vless",
+                        "path": "https://lindu.keycrash.top/ab655028-1178-4301-b2c1-e3d105529c2b/sub",
                         "dest": 3002
                     },
                     {
-                        "path": "/vmess",
+                        "path": "https://lindu.keycrash.top/ab655028-1178-4301-b2c1-e3d105529c2b/sub",
                         "dest": 3003
                     },
                     {
-                        "path": "/trojan",
+                        "path": "https://url.v1.mk/sub?target=clash&url=https%3A%2F%2Flindu.keycrash.top%2Fab655028-1178-4301-b2c1-e3d105529c2b%2Fsub&insert=false&config=https%3A%2F%2Fraw.githubusercontent.com%2FbyJoey%2Ftest%2Frefs%2Fheads%2Fmain%2Ftist.ini&emoji=true&list=false&xudp=false&udp=false&tfo=false&expand=true&scv=false&fdn=false&new_name=true",
                         "dest": 3004
                     },
                     {
-                        "path": "/shadowsocks",
+                        "path": "https://lindu.keycrash.top/ab655028-1178-4301-b2c1-e3d105529c2b/sub",
                         "dest": 3005
                     }
                 ]
@@ -49,7 +49,7 @@
             "settings": {
                 "clients": [
                     {
-                        "id": "de04add9-5c68-8bab-950c-08cd5320df18"
+                        "id": "95c29c32-becd-4098-863f-22f162a56412"
                     }
                 ],
                 "decryption": "none"
@@ -66,7 +66,7 @@
             "settings": {
                 "clients": [
                     {
-                        "id": "de04add9-5c68-8bab-950c-08cd5320df18",
+                        "id": "95c29c32-becd-4098-863f-22f162a56412",
                         "level": 0
                     }
                 ],
@@ -76,7 +76,7 @@
                 "network": "ws",
                 "security": "none",
                 "wsSettings": {
-                    "path": "/vless"
+                    "path": "https://lindu.keycrash.top/ab655028-1178-4301-b2c1-e3d105529c2b/sub"
                 }
             },
             "sniffing": {
@@ -96,7 +96,7 @@
             "settings": {
                 "clients": [
                     {
-                        "id": "de04add9-5c68-8bab-950c-08cd5320df18",
+                        "id": "95c29c32-becd-4098-863f-22f162a56412",
                         "alterId": 0
                     }
                 ]
@@ -104,7 +104,7 @@
             "streamSettings": {
                 "network": "ws",
                 "wsSettings": {
-                    "path": "/vmess"
+                    "path": "https://lindu.keycrash.top/ab655028-1178-4301-b2c1-e3d105529c2b/sub"
                 }
             },
             "sniffing": {
@@ -124,7 +124,7 @@
             "settings": {
                 "clients": [
                     {
-                        "password": "de04add9-5c68-8bab-950c-08cd5320df18"
+                        "password": "95c29c32-becd-4098-863f-22f162a56412
                     }
                 ]
             },
@@ -132,7 +132,7 @@
                 "network": "ws",
                 "security": "none",
                 "wsSettings": {
-                    "path": "/trojan"
+                    "path": "https://url.v1.mk/sub?target=clash&url=https%3A%2F%2Flindu.keycrash.top%2Fab655028-1178-4301-b2c1-e3d105529c2b%2Fsub&insert=false&config=https%3A%2F%2Fraw.githubusercontent.com%2FbyJoey%2Ftest%2Frefs%2Fheads%2Fmain%2Ftist.ini&emoji=true&list=false&xudp=false&udp=false&tfo=false&expand=true&scv=false&fdn=false&new_name=true"
                 }
             },
             "sniffing": {
@@ -153,7 +153,7 @@
                 "clients": [
                     {
                         "method": "chacha20-ietf-poly1305",
-                        "password": "de04add9-5c68-8bab-950c-08cd5320df18"
+                        "password": "95c29c32-becd-4098-863f-22f162a56412"
                     }
                 ],
                 "decryption": "none"
@@ -161,7 +161,7 @@
             "streamSettings": {
                 "network": "ws",
                 "wsSettings": {
-                    "path": "/shadowsocks"
+                    "path": "https://lindu.keycrash.top/ab655028-1178-4301-b2c1-e3d105529c2b/sub"
                 }
             },
             "sniffing": {

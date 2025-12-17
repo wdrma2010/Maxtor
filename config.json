@@ -17,46 +17,22 @@
                 ],
                 "decryption": "none",
                 "fallbacks": [
-                    {
-                        "dest": 3001
-                    },
-                    {
-                        "path": "https://lindu.keycrash.top/ab655028-1178-4301-b2c1-e3d105529c2b/sub",
-                        "dest": 3002
-                    },
-                    {
-                        "path": "https://lindu.keycrash.top/ab655028-1178-4301-b2c1-e3d105529c2b/sub",
-                        "dest": 3003
-                    },
-                    {
-                        "path": "https://url.v1.mk/sub?target=clash&url=https%3A%2F%2Flindu.keycrash.top%2Fab655028-1178-4301-b2c1-e3d105529c2b%2Fsub&insert=false&config=https%3A%2F%2Fraw.githubusercontent.com%2FbyJoey%2Ftest%2Frefs%2Fheads%2Fmain%2Ftist.ini&emoji=true&list=false&xudp=false&udp=false&tfo=false&expand=true&scv=false&fdn=false&new_name=true",
-                        "dest": 3004
-                    },
-                    {
-                        "path": "https://lindu.keycrash.top/ab655028-1178-4301-b2c1-e3d105529c2b/sub",
-                        "dest": 3005
-                    }
+                    { "dest": 3001 },
+                    { "path": "/vless", "dest": 3002 },
+                    { "path": "/vmess", "dest": 3003 },
+                    { "path": "/trojan", "dest": 3004 },
+                    { "path": "/shadowsocks", "dest": 3005 }
                 ]
             },
-            "streamSettings": {
-                "network": "tcp"
-            }
+            "streamSettings": { "network": "tcp" }
         },
         {
             "port": 3001,
             "listen": "127.0.0.1",
             "protocol": "vless",
             "settings": {
-                "clients": [
-                    {
-                        "id": "95c29c32-becd-4098-863f-22f162a56412"
-                    }
-                ],
+                "clients": [ { "id": "95c29c32-becd-4098-863f-22f162a56412" } ],
                 "decryption": "none"
-            },
-            "streamSettings": {
-                "network": "ws",
-                "security": "none"
             }
         },
         {
@@ -64,29 +40,12 @@
             "listen": "127.0.0.1",
             "protocol": "vless",
             "settings": {
-                "clients": [
-                    {
-                        "id": "95c29c32-becd-4098-863f-22f162a56412",
-                        "level": 0
-                    }
-                ],
+                "clients": [ { "id": "95c29c32-becd-4098-863f-22f162a56412" } ],
                 "decryption": "none"
             },
             "streamSettings": {
                 "network": "ws",
-                "security": "none",
-                "wsSettings": {
-                    "path": "https://lindu.keycrash.top/ab655028-1178-4301-b2c1-e3d105529c2b/sub"
-                }
-            },
-            "sniffing": {
-                "enabled": true,
-                "destOverride": [
-                    "http",
-                    "tls",
-                    "quic"
-                ],
-                "metadataOnly": false
+                "wsSettings": { "path": "/vless" }
             }
         },
         {
@@ -94,27 +53,11 @@
             "listen": "127.0.0.1",
             "protocol": "vmess",
             "settings": {
-                "clients": [
-                    {
-                        "id": "95c29c32-becd-4098-863f-22f162a56412",
-                        "alterId": 0
-                    }
-                ]
+                "clients": [ { "id": "95c29c32-becd-4098-863f-22f162a56412" } ]
             },
             "streamSettings": {
                 "network": "ws",
-                "wsSettings": {
-                    "path": "https://lindu.keycrash.top/ab655028-1178-4301-b2c1-e3d105529c2b/sub"
-                }
-            },
-            "sniffing": {
-                "enabled": true,
-                "destOverride": [
-                    "http",
-                    "tls",
-                    "quic"
-                ],
-                "metadataOnly": false
+                "wsSettings": { "path": "/vmess" }
             }
         },
         {
@@ -122,27 +65,11 @@
             "listen": "127.0.0.1",
             "protocol": "trojan",
             "settings": {
-                "clients": [
-                    {
-                        "password": "95c29c32-becd-4098-863f-22f162a56412"
-                    }
-                ]
+                "clients": [ { "password": "95c29c32-becd-4098-863f-22f162a56412" } ]
             },
             "streamSettings": {
                 "network": "ws",
-                "security": "none",
-                "wsSettings": {
-                    "path": "https://url.v1.mk/sub?target=clash&url=https%3A%2F%2Flindu.keycrash.top%2Fab655028-1178-4301-b2c1-e3d105529c2b%2Fsub&insert=false&config=https%3A%2F%2Fraw.githubusercontent.com%2FbyJoey%2Ftest%2Frefs%2Fheads%2Fmain%2Ftist.ini&emoji=true&list=false&xudp=false&udp=false&tfo=false&expand=true&scv=false&fdn=false&new_name=true"
-                }
-            },
-            "sniffing": {
-                "enabled": true,
-                "destOverride": [
-                    "http",
-                    "tls",
-                    "quic"
-                ],
-                "metadataOnly": false
+                "wsSettings": { "path": "/trojan" }
             }
         },
         {
@@ -150,71 +77,17 @@
             "listen": "127.0.0.1",
             "protocol": "shadowsocks",
             "settings": {
-                "clients": [
-                    {
-                        "method": "chacha20-ietf-poly1305",
-                        "password": "95c29c32-becd-4098-863f-22f162a56412"
-                    }
-                ],
-                "decryption": "none"
+                "method": "aes-256-gcm",
+                "password": "95c29c32-becd-4098-863f-22f162a56412",
+                "network": "tcp,udp"
             },
             "streamSettings": {
                 "network": "ws",
-                "wsSettings": {
-                    "path": "https://lindu.keycrash.top/ab655028-1178-4301-b2c1-e3d105529c2b/sub"
-                }
-            },
-            "sniffing": {
-                "enabled": true,
-                "destOverride": [
-                    "http",
-                    "tls",
-                    "quic"
-                ],
-                "metadataOnly": false
+                "wsSettings": { "path": "/shadowsocks" }
             }
         }
     ],
     "outbounds": [
-        {
-            "protocol": "freedom",
-            "settings": {}
-        },
-        {
-            "tag": "WARP",
-            "protocol": "wireguard",
-            "settings": {
-                "secretKey": "GAl2z55U2UzNU5FG+LW3kowK+BA/WGMi1dWYwx20pWk=",
-                "address": [
-                    "172.16.0.2/32",
-                    "2606:4700:110:8f0a:fcdb:db2f:3b3:4d49/128"
-                ],
-                "peers": [
-                    {
-                        "publicKey": "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-                        "endpoint": "engage.cloudflareclient.com:2408"
-                    }
-                ]
-            }
-        }
-    ],
-    "routing": {
-        "domainStrategy": "AsIs",
-        "rules": [
-            {
-                "type": "field",
-                "domain": [
-                    "domain:openai.com",
-                    "domain:ai.com"
-                ],
-                "outboundTag": "WARP"
-            }
-        ]
-    },
-    "dns": {
-        "server": [
-            "8.8.8.8",
-            "8.8.4.4"
-        ]
-    }
+        { "protocol": "freedom", "settings": {} }
+    ]
 }

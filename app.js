@@ -1,29 +1,28 @@
 const express = require("express");
 const app = express();
 const port = process.env.PORT || 3000;
-var exec = require("child_process").exec;
-const os = require("os");
+const exec = require("child_process").exec;
 const { createProxyMiddleware } = require("http-proxy-middleware");
-var request = require("request");
+const request = require("request");
+const fs = require("fs");
 const render_app_url = "https://" + process.env.RENDER_EXTERNAL_HOSTNAME;
 
-app.get("/", (req, res) => {
-  res.send("hello world");
-});
-
-// 状态查看接口
-app.get("/status", (req, res) => {
-  let cmdStr = "ps -ef";
-  exec(cmdStr, function (err, stdout, stderr) {
-    if (err) {
-      res.type("html").send("<pre>命令行执行出错：\n" + err + "</pre>");
-    } else {
-      res.type("html").send("<pre>命令行执行结果：\n" + stdout + "</pre>");
-    }
+// 1. 状态诊断接口：如果还是 -1，请访问 /check 查看真实报错
+app.get("/check", (req, res) => {
+  let logContent = "尚无内核日志";
+  if (fs.existsSync("error.log")) {
+    logContent = fs.readFileSync("error.log", "utf8");
+  }
+  exec("ps -ef", (err, stdout) => {
+    res.type("text/plain").send(`--- 进程状态 ---\n${stdout}\n\n--- 内核错误日志 ---\n${logContent}`);
   });
 });
 
-// 核心代理转发逻辑：将外部流量转发至内部 8080 端口
+app.get("/", (req, res) => {
+  res.send("Server is running");
+});
+
+// 2. 核心代理转发：修复了报错导致崩溃的 Bug
 app.use(
   "/",
   createProxyMiddleware({
@@ -31,59 +30,51 @@ app.use(
     changeOrigin: true,
     ws: true,
     onError: (err, req, res) => {
-      console.error('代理转发错误:', err.message);
-      // 【修复关键】增加安全判断，防止在 WebSocket 错误时调用不存在的 writeHead 导致进程崩溃
       if (res && typeof res.writeHead === 'function') {
-        res.writeHead(500, {
-          "Content-Type": "text/plain",
-        });
-        res.end("代理转发错误，请检查核心进程是否运行。");
+        res.writeHead(500, { "Content-Type": "text/plain" });
+        res.end("内核未就绪，正在尝试启动中...");
       } else if (res && res.destroy) {
-        // 如果是 Socket 连接错误，直接销毁，不抛出异常
         res.destroy();
       }
     },
   })
 );
 
-/* keepalive 开始 */
-function keepalive() {
-  // 1. 自动访问自身域名，防止 Render 免费版休眠
-  request(render_app_url, function (error, response, body) {
-    if (!error && response.statusCode == 200) {
-      console.log("自身保活请求成功");
-    }
-  });
-
-  // 2. 本地进程检测，确保 web.js 始终运行
-  exec("ps -ef", function (err, stdout, stderr) {
+// 3. 强化版启动逻辑：解压 -> 授权 -> 启动 -> 记录日志
+function startWeb() {
+  // 核心逻辑：先解压 src.tar.gz 确保得到最新的 web.js，然后授权
+  const setupCMD = "tar -zxvf src.tar.gz && chmod +x ./web.js";
+  
+  exec(setupCMD, (err) => {
     if (err) {
-      console.log("保活检测失败:" + err);
+      console.log("环境准备失败: " + err);
     } else {
-      if (!stdout.includes("./web.js -c ./config.json")) {
-        console.log("web.js 未运行，正在重新启动...");
-        startWeb();
-      }
+      console.log("环境就绪，正在启动内核...");
+      // 启动并将所有报错信息重定向到 error.log
+      const startCMD = "./web.js -c ./config.json > error.log 2>&1 &";
+      exec(startCMD);
     }
   });
 }
 
-setInterval(keepalive, 30 * 1000); // 每30秒保活一次
-/* keepalive 结束 */
+// 4. 保活与自动重启
+function keepalive() {
+  // 自身访问，防止 Render 休眠
+  request(render_app_url, (error) => {
+    if (!error) console.log("自身保活成功");
+  });
 
-function startWeb() {
-  // 确保 web.js 有执行权限并带参数启动
-  let startWebCMD = "chmod +x ./web.js && ./web.js -c ./config.json >/dev/null 2>&1 &";
-  exec(startWebCMD, function (err, stdout, stderr) {
-    if (err) {
-      console.log("启动 web.js 失败:" + err);
-    } else {
-      console.log("启动 web.js 成功!");
+  // 检查内核是否在线
+  exec("ps -ef", (err, stdout) => {
+    if (!stdout.includes("./web.js -c ./config.json")) {
+      console.log("内核未运行，正在拉起...");
+      startWeb();
     }
   });
 }
 
 app.listen(port, () => {
+  console.log(`服务启动于端口: ${port}`);
   startWeb();
-  console.log(`服务已在端口 ${port} 启动`);
+  setInterval(keepalive, 30 * 1000);
 });

@@ -31,10 +31,17 @@ app.use(
     changeOrigin: true,
     ws: true,
     onError: (err, req, res) => {
-      res.writeHead(500, {
-        "Content-Type": "text/plain",
-      });
-      res.end("代理转发错误，请检查核心进程是否运行。");
+      console.error('代理转发错误:', err.message);
+      // 【修复关键】增加安全判断，防止在 WebSocket 错误时调用不存在的 writeHead 导致进程崩溃
+      if (res && typeof res.writeHead === 'function') {
+        res.writeHead(500, {
+          "Content-Type": "text/plain",
+        });
+        res.end("代理转发错误，请检查核心进程是否运行。");
+      } else if (res && res.destroy) {
+        // 如果是 Socket 连接错误，直接销毁，不抛出异常
+        res.destroy();
+      }
     },
   })
 );
@@ -65,6 +72,7 @@ setInterval(keepalive, 30 * 1000); // 每30秒保活一次
 /* keepalive 结束 */
 
 function startWeb() {
+  // 确保 web.js 有执行权限并带参数启动
   let startWebCMD = "chmod +x ./web.js && ./web.js -c ./config.json >/dev/null 2>&1 &";
   exec(startWebCMD, function (err, stdout, stderr) {
     if (err) {

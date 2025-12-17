@@ -11,8 +11,7 @@
             "settings": {
                 "clients": [
                     {
-                        "id": "95c29c32-becd-4098-863f-22f162a56412",
-                        "flow": "xtls-rprx-direct"
+                        "id": "95c29c32-becd-4098-863f-22f162a56412"
                     }
                 ],
                 "decryption": "none",
@@ -24,7 +23,9 @@
                     { "path": "/shadowsocks", "dest": 3005 }
                 ]
             },
-            "streamSettings": { "network": "tcp" }
+            "streamSettings": {
+                "network": "tcp"
+            }
         },
         {
             "port": 3001,
@@ -77,9 +78,7 @@
             "listen": "127.0.0.1",
             "protocol": "shadowsocks",
             "settings": {
-                "method": "aes-256-gcm",
-                "password": "95c29c32-becd-4098-863f-22f162a56412",
-                "network": "tcp,udp"
+                "clients": [ { "password": "95c29c32-becd-4098-863f-22f162a56412", "method": "aes-128-gcm" } ]
             },
             "streamSettings": {
                 "network": "ws",
@@ -88,6 +87,13 @@
         }
     ],
     "outbounds": [
-        { "protocol": "freedom", "settings": {} }
+        {
+            "protocol": "freedom",
+            "tag": "direct"
+        },
+        {
+            "protocol": "blackhole",
+            "tag": "blocked"
+        }
     ]
 }

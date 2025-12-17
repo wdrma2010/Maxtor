@@ -23,19 +23,7 @@ app.get("/status", (req, res) => {
   });
 });
 
-// 手动启动核心 Web 代理接口
-app.get("/start", (req, res) => {
-  let cmdStr = "./web.js -c ./config.json >/dev/null 2>&1 &";
-  exec(cmdStr, function (err, stdout, stderr) {
-    if (err) {
-      res.send("命令行执行错误：" + err);
-    } else {
-      res.send("命令行执行结果:web.js启动成功!");
-    }
-  });
-});
-
-// 核心代理转发逻辑：将所有 WebSocket 请求转发至内部 8080 端口
+// 核心代理转发逻辑：将外部流量转发至内部 8080 端口
 app.use(
   "/",
   createProxyMiddleware({
@@ -53,12 +41,10 @@ app.use(
 
 /* keepalive 开始 */
 function keepalive() {
-  // 1. 自动访问 Render 自身域名，防止服务进入休眠
+  // 1. 自动访问自身域名，防止 Render 免费版休眠
   request(render_app_url, function (error, response, body) {
     if (!error && response.statusCode == 200) {
       console.log("自身保活请求成功");
-    } else {
-      console.log("自身保活请求失败: " + error);
     }
   });
 
@@ -67,21 +53,17 @@ function keepalive() {
     if (err) {
       console.log("保活检测失败:" + err);
     } else {
-      if (stdout.includes("./web.js -c ./config.json")) {
-        console.log("保活检测：web.js 正在运行");
-      } else {
-        console.log("保活检测：web.js 未运行，正在尝试重启...");
+      if (!stdout.includes("./web.js -c ./config.json")) {
+        console.log("web.js 未运行，正在重新启动...");
         startWeb();
       }
     }
   });
 }
 
-// 每 30 秒执行一次保活检测
-setInterval(keepalive, 30 * 1000);
+setInterval(keepalive, 30 * 1000); // 每30秒保活一次
 /* keepalive 结束 */
 
-// 启动核心代理程序的函数
 function startWeb() {
   let startWebCMD = "chmod +x ./web.js && ./web.js -c ./config.json >/dev/null 2>&1 &";
   exec(startWebCMD, function (err, stdout, stderr) {
@@ -93,8 +75,7 @@ function startWeb() {
   });
 }
 
-// 启动 Express 服务
 app.listen(port, () => {
-  startWeb(); // 启动时自动运行核心代理
+  startWeb();
   console.log(`服务已在端口 ${port} 启动`);
 });

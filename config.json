@@ -87,13 +87,7 @@
         }
     ],
     "outbounds": [
-        {
-            "protocol": "freedom",
-            "tag": "direct"
-        },
-        {
-            "protocol": "blackhole",
-            "tag": "blocked"
-        }
+        { "protocol": "freedom", "tag": "direct" },
+        { "protocol": "blackhole", "tag": "blocked" }
     ]
 }

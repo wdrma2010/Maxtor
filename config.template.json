@@ -1,0 +1,93 @@
+{
+    "log": {
+        "access": "/dev/null",
+        "error": "/dev/null",
+        "loglevel": "none"
+    },
+    "inbounds": [
+        {
+            "port": 8080,
+            "protocol": "vless",
+            "settings": {
+                "clients": [
+                    {
+                        "id": "__XRAY_UUID__"
+                    }
+                ],
+                "decryption": "none",
+                "fallbacks": [
+                    { "dest": 3001 },
+                    { "path": "/vless", "dest": 3002 },
+                    { "path": "/vmess", "dest": 3003 },
+                    { "path": "/trojan", "dest": 3004 },
+                    { "path": "/shadowsocks", "dest": 3005 }
+                ]
+            },
+            "streamSettings": {
+                "network": "tcp"
+            }
+        },
+        {
+            "port": 3001,
+            "listen": "127.0.0.1",
+            "protocol": "vless",
+            "settings": {
+                "clients": [ { "id": "__XRAY_UUID__" } ],
+                "decryption": "none"
+            }
+        },
+        {
+            "port": 3002,
+            "listen": "127.0.0.1",
+            "protocol": "vless",
+            "settings": {
+                "clients": [ { "id": "__XRAY_UUID__" } ],
+                "decryption": "none"
+            },
+            "streamSettings": {
+                "network": "ws",
+                "wsSettings": { "path": "/vless" }
+            }
+        },
+        {
+            "port": 3003,
+            "listen": "127.0.0.1",
+            "protocol": "vmess",
+            "settings": {
+                "clients": [ { "id": "__XRAY_UUID__" } ]
+            },
+            "streamSettings": {
+                "network": "ws",
+                "wsSettings": { "path": "/vmess" }
+            }
+        },
+        {
+            "port": 3004,
+            "listen": "127.0.0.1",
+            "protocol": "trojan",
+            "settings": {
+                "clients": [ { "password": "__XRAY_UUID__" } ]
+            },
+            "streamSettings": {
+                "network": "ws",
+                "wsSettings": { "path": "/trojan" }
+            }
+        },
+        {
+            "port": 3005,
+            "listen": "127.0.0.1",
+            "protocol": "shadowsocks",
+            "settings": {
+                "clients": [ { "password": "__XRAY_UUID__", "method": "aes-128-gcm" } ]
+            },
+            "streamSettings": {
+                "network": "ws",
+                "wsSettings": { "path": "/shadowsocks" }
+            }
+        }
+    ],
+    "outbounds": [
+        { "protocol": "freedom", "tag": "direct" },
+        { "protocol": "blackhole", "tag": "blocked" }
+    ]
+}

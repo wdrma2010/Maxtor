@@ -5,6 +5,7 @@ const exec = require("child_process").exec;
 const { createProxyMiddleware } = require("http-proxy-middleware");
 const fetch = require("node-fetch");
 const fs = require("fs");
+const net = require("net");
 const self_host = process.env.RENDER_EXTERNAL_HOSTNAME || process.env.APP_HOSTNAME;
 const self_url = self_host ? "https://" + self_host : null;
 
@@ -56,18 +57,48 @@ function startWeb() {
   if (!writeXrayConfig()) return;
 
   const setupCMD = "tar -zxvf src.tar.gz && chmod +x ./web.js && ./web.js -c ./config.json > error.log 2>&1 &";
-  
+
   exec(setupCMD, (err) => {
     if (err) console.log("启动指令执行失败: " + err);
   });
 }
 
-// 4. 保活
+// 4. 保活：用 8080 端口探测代替 ps -ef（容器里 ps 经常看不到子进程，会误判重启）
+// 内核启动失败时把 error.log 打到应用日志里，否则容器内看不到报错
+function coreAlive(cb) {
+  const s = net.connect(8080, "127.0.0.1");
+  let done = false;
+  const finish = (ok) => {
+    if (!done) {
+      done = true;
+      try { s.destroy(); } catch (e) {}
+      cb(ok);
+    }
+  };
+  s.on("connect", () => finish(true));
+  s.on("error", () => finish(false));
+  s.setTimeout(2000, () => finish(false));
+}
+
+function dumpErrorLog() {
+  try {
+    if (fs.existsSync("error.log")) {
+      const t = fs.readFileSync("error.log", "utf8");
+      console.log("--- error.log (last 2000 chars) ---\n" + t.slice(-2000));
+    } else {
+      console.log("error.log 不存在");
+    }
+  } catch (e) {
+    console.log("读取 error.log 失败: " + e.message);
+  }
+}
+
 function keepalive() {
   if (self_url) fetch(self_url).catch(() => {});
-  exec("ps -ef", (err, stdout) => {
-    if (!stdout.includes("./web.js -c ./config.json")) {
-      console.log("内核未运行，正在重新解压并启动...");
+  coreAlive((alive) => {
+    if (!alive) {
+      console.log("内核未运行（8080 无响应），正在重新解压并启动...");
+      dumpErrorLog();
       startWeb();
     }
   });

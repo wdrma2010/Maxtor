@@ -3,11 +3,7 @@ const app = express();
 const port = process.env.PORT || 3000;
 const exec = require("child_process").exec;
 const { createProxyMiddleware } = require("http-proxy-middleware");
-const fetch = require("node-fetch");
 const fs = require("fs");
-const net = require("net");
-const self_host = process.env.RENDER_EXTERNAL_HOSTNAME || process.env.APP_HOSTNAME;
-const self_url = self_host ? "https://" + self_host : null;
 
 app.get("/", (req, res) => { res.send("System Secure & Running"); });
 
@@ -47,65 +43,24 @@ function writeXrayConfig() {
   return true;
 }
 
-// 4. 强化版启动逻辑
+// 4. 启动逻辑：解压 -> 赋权 -> 启动
+// 无保活：Altare 的应用不休眠，不需要自 ping，也不需要定时检查进程
+// 内核输出直接丢弃，不落盘
 function startWeb() {
-  // 步骤：1. 检查压缩包 -> 2. 解压 -> 3. 赋权 -> 4. 启动
   if (!fs.existsSync("src.tar.gz")) {
     console.error("致命错误: 根目录未找到 src.tar.gz");
     return;
   }
   if (!writeXrayConfig()) return;
 
-  const setupCMD = "tar -zxvf src.tar.gz && chmod +x ./web.js && ./web.js -c ./config.json > error.log 2>&1 &";
+  const setupCMD = "rm -f error.log && tar -zxvf src.tar.gz && chmod +x ./web.js && ./web.js -c ./config.json > /dev/null 2>&1 &";
 
   exec(setupCMD, (err) => {
     if (err) console.log("启动指令执行失败: " + err);
   });
 }
 
-// 4. 保活：用 8080 端口探测代替 ps -ef（容器里 ps 经常看不到子进程，会误判重启）
-// 内核启动失败时把 error.log 打到应用日志里，否则容器内看不到报错
-function coreAlive(cb) {
-  const s = net.connect(8080, "127.0.0.1");
-  let done = false;
-  const finish = (ok) => {
-    if (!done) {
-      done = true;
-      try { s.destroy(); } catch (e) {}
-      cb(ok);
-    }
-  };
-  s.on("connect", () => finish(true));
-  s.on("error", () => finish(false));
-  s.setTimeout(2000, () => finish(false));
-}
-
-function dumpErrorLog() {
-  try {
-    if (fs.existsSync("error.log")) {
-      const t = fs.readFileSync("error.log", "utf8");
-      console.log("--- error.log (last 2000 chars) ---\n" + t.slice(-2000));
-    } else {
-      console.log("error.log 不存在");
-    }
-  } catch (e) {
-    console.log("读取 error.log 失败: " + e.message);
-  }
-}
-
-function keepalive() {
-  if (self_url) fetch(self_url).catch(() => {});
-  coreAlive((alive) => {
-    if (!alive) {
-      console.log("内核未运行（8080 无响应），正在重新解压并启动...");
-      dumpErrorLog();
-      startWeb();
-    }
-  });
-}
-
 app.listen(port, () => {
   console.log(`Listening on port ${port}`);
   startWeb();
-  setInterval(keepalive, 30 * 1000);
 });
